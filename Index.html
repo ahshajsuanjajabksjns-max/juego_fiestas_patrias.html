@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juego Fiestas Patrias – Secundaria</title>
+<style>
+body { font-family: Arial, sans-serif; text-align: center; background: #e6f0ff; margin:0; padding:0; }
+h1 { color: #003366; margin-top:20px; font-size: 2.2em; }
+h2 { color: #003366; }
+button { margin: 10px; padding: 12px; font-size: 16px; cursor: pointer; border-radius: 12px; background: #00aaff; color: #fff; border: none; width: 80%; max-width: 300px; box-shadow: 0 4px #0066cc; }
+button:active { box-shadow: 0 2px #0066cc; transform: translateY(2px); }
+#menu, #sopa, #vf, #opcion, #unir { display: none; margin-top: 20px; }
+#kimi-credit { color: #003366; font-size: 16px; margin-top: 10px; }
+.table-sopa { margin: auto; border-collapse: collapse; width: 90%; max-width: 400px; }
+.table-sopa td { width: 30px; height: 30px; border: 1px solid #666; text-align: center; font-weight: bold; cursor: pointer; user-select: none; transition: background 0.3s; }
+.table-sopa td.selected { background: #ffeb3b; }
+.table-sopa td.found { background: #99ff99; color: #000; }
+.option { margin: 5px; padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer; background: #00ccff; color: #fff; width: 80%; max-width: 300px; box-shadow: 0 3px #0099cc; }
+.option:active { box-shadow: 0 1px #0099cc; transform: translateY(2px); }
+.option.correct { background: #4CAF50; }
+.option.incorrect { background: #F44336; }
+.feedback-msg { margin-top: 15px; font-weight: bold; font-size: 1.2em; }
+.vf-options button { width: 45%; max-width: 150px; }
+.draggable { margin: 5px; padding: 8px 15px; background: #00ccff; color: #fff; border-radius: 8px; cursor: grab; display: inline-block; box-shadow: 0 3px #0099cc; }
+.dropzone { margin: 5px; padding: 10px 15px; border: 2px dashed #003366; min-width: 80%; max-width: 250px; display: inline-block; vertical-align: top; min-height: 35px; }
+.dropzone.correct-drop { background: #e0ffe0; border-color: #4CAF50; }
+.correct { background: #99ff99 !important; }
+</style>
+</head>
+<body>
+
+<h1>🇳🇮 Juego de Fiestas Patrias – Secundaria</h1>
+
+<div id="inicio">
+  <button onclick="showMenu()">Iniciar Juego</button>
+  <p id="kimi-credit">Juego creado con ❤️ usando <strong>Kimi</strong></p>
+</div>
+
+<div id="menu">
+  <h2>Selecciona una actividad</h2>
+  <button onclick="showActivity('sopa')">🧩 Sopa de Letras</button>
+  <button onclick="showActivity('vf')">✅ Verdadero/Falso</button>
+  <button onclick="showActivity('opcion')">🔵 Opción Múltiple</button>
+  <button onclick="showActivity('unir')">🔗 Unir Conceptos</button>
+</div>
+
+<div id="sopa">
+  <h2>Sopa de Letras</h2>
+  <p>Encuentra estas palabras:</p>
+  <p id="wordList"><strong>PATRIA, BANDERA, INDEPENDENCIA, HÉROES, LIBERTAD, CONSTITUCIÓN, ESCUDO, NACIONAL, CIUDADANOS, HISTORIA, DEMOCRACIA</strong></p>
+  <table class="table-sopa" id="sopaTabla"></table>
+  <p id="sopaFeedback"></p>
+  <button onclick="showMenu()">Volver al Menú</button>
+</div>
+
+<div id="vf">
+  <h2>Verdadero o Falso</h2>
+  <div id="vfQuestion"></div>
+  <div class="vf-options">
+    <button onclick="checkVF(true)">✅ Verdadero</button>
+    <button onclick="checkVF(false)">❌ Falso</button>
+  </div>
+  <p id="vfFeedback" class="feedback-msg"></p>
+  <button onclick="nextVF()">Siguiente</button>
+  <button onclick="showMenu()">Volver al Menú</button>
+</div>
+
+<div id="opcion">
+  <h2>Opción Múltiple</h2>
+  <div id="opcionQuestion"></div>
+  <div id="opcionOptions"></div>
+  <p id="opcionFeedback" class="feedback-msg"></p>
+  <button onclick="nextOption()">Siguiente</button>
+  <button onclick="showMenu()">Volver al Menú</button>
+</div>
+
+<div id="unir">
+  <h2>Unir Conceptos</h2>
+  <p>Arrastra el concepto correcto al recuadro correspondiente:</p>
+  <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; margin-bottom: 20px;">
+    <div class="unir-drag-container">
+      <div class="draggable" draggable="true" id="d1" data-value="Azul y blanco">Azul y blanco</div>
+      <div class="draggable" draggable="true" id="d2" data-value="Triángulo y montaña">Triángulo y montaña</div>
+      <div class="draggable" draggable="true" id="d3" data-value="Dios, patria y libertad">Dios, patria y libertad</div>
+      <div class="draggable" draggable="true" id="d4" data-value="Figuras históricas">Figuras históricas</div>
+      <div class="draggable" draggable="true" id="d5" data-value="1821">1821</div>
+      <div class="draggable" draggable="true" id="d6" data-value="Salve a ti, Nicaragua">Salve a ti, Nicaragua</div>
+      <div class="draggable" true id="d7" data-value="Lago de Nicaragua">Lago de Nicaragua</div>
+      <div class="draggable" true id="d8" data-value="Democracia">Democracia</div>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; align-items: center;">
+    <div class="dropzone" data-answer="Azul y blanco">Bandera →</div>
+    <div class="dropzone" data-answer="Triángulo y montaña">Escudo →</div>
+    <div class="dropzone" data-answer="Dios, patria y libertad">Lema nacional →</div>
+    <div class="dropzone" data-answer="Figuras históricas">Héroes →</div>
+    <div class="dropzone" data-answer="1821">Independencia →</div>
+    <div class="dropzone" data-answer="Salve a ti, Nicaragua">Himno Nacional →</div>
+    <div class="dropzone" data-answer="Lago de Nicaragua">Lago →</div>
+    <div class="dropzone" data-answer="Democracia">Gobierno →</div>
+  </div>
+  <button onclick="checkUnir()">Verificar respuestas</button>
+  <button onclick="showMenu()">Volver al Menú</button>
+</div>
+
+<script>
+// --- Variables globales ---
+const WORDS = ['PATRIA', 'BANDERA', 'INDEPENDENCIA', 'HÉROES', 'LIBERTAD', 'CONSTITUCIÓN', 'ESCUDO', 'NACIONAL', 'CIUDADANOS', 'HISTORIA', 'DEMOCRACIA'];
+let grid = [];
+let foundWords = [];
+let selectedCells = [];
+
+const VF_QUESTIONS = [
+  { text: "La bandera de Nicaragua es azul y blanco.", answer: true },
+  { text: "El Día de la Independencia se celebra en diciembre.", answer: false },
+  { text: "El escudo nacional tiene un triángulo.", answer: true },
+  { text: "Los héroes patrios son figuras históricas importantes.", answer: true },
+  { text: "La independencia de Nicaragua fue en 1900.", answer: false },
+  { text: "El Himno Nacional se llama “Salve a ti, Nicaragua”.", answer: true },
+  { text: "El lago Cocibolca también se llama Lago de Nicaragua.", answer: true },
+];
+let vfCurrentIndex = 0;
+
+const OPCION_QUESTIONS = [
+  {
+    question: "¿En qué año se declaró la independencia de Nicaragua?",
+    options: ["1822", "1821", "1838", "1808"],
+    correct: "1821"
+  },
+  {
+    question: "¿Cuál es el color de la bandera de Nicaragua?",
+    options: ["Azul y blanco", "Rojo y blanco", "Verde y amarillo", "Negro y rojo"],
+    correct: "Azul y blanco"
+  },
+  {
+    question: "¿Cuál es el lema nacional de Nicaragua?",
+    options: ["Patria y honor", "Libertad y justicia", "Dios, patria y libertad", "Unión y progreso"],
+    correct: "Dios, patria y libertad"
+  },
+  {
+    question: "¿Qué símbolo representa la independencia de Nicaragua?",
+    options: ["La montaña", "La bandera", "El escudo solo", "El lago Cocibolca"],
+    correct: "La bandera"
+  },
+  {
+    question: "¿Cuál es la capital de Nicaragua?",
+    options: ["Managua", "León", "Granada", "Estelí"],
+    correct: "Managua"
+  }
+];
+let opcionCurrentIndex = 0;
+
+// --- Funciones de navegación ---
+function showMenu(){
+  document.getElementById("inicio").style.display = "none";
+  document.getElementById("sopa").style.display = "none";
+  document.getElementById("vf").style.display = "none";
+  document.getElementById("opcion").style.display = "none";
+  document.getElementById("unir").style.display = "none";
+  document.getElementById("menu").style.display = "block";
+}
+
+function showActivity(id){
+  showMenu();
+  document.getElementById("menu").style.display = "none";
+  const activityDiv = document.getElementById(id);
+  activityDiv.style.display = "block";
+  
+  if (id === 'sopa') { initSopaDeLetras(); }
+  if (id === 'vf') { initVF(); }
+  if (id === 'opcion') { initOption(); }
+}
+
+// --- Sopa de Letras ---
+function initSopaDeLetras() {
+  const size = 15;
+  grid = Array(size).fill(null).map(() => Array(size).fill(''));
+  foundWords = [];
+  selectedCells = [];
+  
+  WORDS.forEach(word => placeWord(word));
+  fillBlanks();
+  renderGrid();
+}
+
+function placeWord(word) {
+  const directions = [
+    { row: 0, col: 1 }, { row: 1, col: 0 }, { row: 1, col: 1 },
+    { row: 0, col: -1 }, { row: -1, col: 0 }, { row: -1, col: -1 },
+    { row: 1, col: -1 }, { row: -1, col: 1 }
+  ];
+  const size = grid.length;
+  let placed = false;
+  let attempts = 0;
+
+  while (!placed && attempts < 100) {
+    const dir = directions[Math.floor(Math.random() * directions.length)];
+    const startRow = Math.floor(Math.random() * size);
+    const startCol = Math.floor(Math.random() * size);
+    let currentRow = startRow;
+    let currentCol = startCol;
+    let fits = true;
+
+    for (let i = 0; i < word.length; i++) {
+      if (currentRow < 0 || currentRow >= size || currentCol < 0 || currentCol >= size ||
+          (grid[currentRow][currentCol] !== '' && grid[currentRow][currentCol] !== word[i])) {
+        fits = false;
+        break;
+      }
+      currentRow += dir.row;
+      currentCol += dir.col;
+    }
+
+    if (fits) {
+      currentRow = startRow;
+      currentCol = startCol;
+      for (let i = 0; i < word.length; i++) {
+        grid[currentRow][currentCol] = word[i];
+        currentRow += dir.row;
+        currentCol += dir.col;
+      }
+      placed = true;
+    }
+    attempts++;
+  }
+}
+
+function fillBlanks() {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const size = grid.length;
+  for (let i = 0; i < size; i++) {
+    for (let j = 0; j < size; j++) {
+      if (grid[i][j] === '') {
+        grid[i][j] = letters[Math.floor(Math.random() * letters.length)];
+      }
+    }
+  }
+}
+
+function renderGrid() {
+  const table = document.getElementById('sopaTabla');
+  table.innerHTML = '';
+  grid.forEach((row, rowIndex) => {
+    const tr = document.createElement('tr');
+    row.forEach((cell, colIndex) => {
+      const td = document.createElement('td');
+      td.textContent = cell;
+      td.dataset.row = rowIndex;
+      td.dataset.col = colIndex;
+      td.addEventListener('click', handleCellClick);
+      tr.appendChild(td);
+    });
+    table.appendChild(tr);
+  });
+}
+
+function handleCellClick(event) {
+  const cell = event.target;
+  const row = parseInt(cell.dataset.row);
+  const col = parseInt(cell.dataset.col);
+  
+  if (cell.classList.contains('found')) return;
+  
+  cell.classList.toggle('selected');
+  const index = selectedCells.findIndex(c => c.row === row && c.col === col);
+  
+  if (index === -1) {
+    selectedCells.push({row, col});
+  } else {
+    selectedCells.splice(index, 1);
+  }
+  
+  checkSelectedWord();
+}
+
+function checkSelectedWord() {
+  if (selectedCells.length < 2) return;
+  
+  const word = selectedCells.map(c => grid[c.row][c.col]).join('');
+  const reversedWord = word.split('').reverse().join('');
+  
+  if (WORDS.includes(word) || WORDS.includes(reversedWord)) {
+    const foundWord = WORDS.includes(word) ? word : reversedWord;
+    if (!foundWords.includes(foundWord)) {
+      selectedCells.forEach(c => {
+        const cell = document.querySelector(`[data-row='${c.row}'][data-col='${c.col}']`);
+        cell.classList.add('found');
+        cell.classList.remove('selected');
+      });
+      foundWords.push(foundWord);
+      selectedCells = [];
+      updateWordList();
+      if (foundWords.length === WORDS.length) {
+        document.getElementById('sopaFeedback').textContent = "¡Felicidades, encontraste todas las palabras!";
+      }
+    } else {
+      selectedCells.forEach(c => {
+        const cell = document.querySelector(`[data-row='${c.row}'][data-col='${c.col}']`);
+        cell.classList.remove('selected');
+      });
+      selectedCells = [];
+    }
+  } else {
+    selectedCells.forEach(c => {
+      const cell = document.querySelector(`[data-row='${c.row}'][data-col='${c.col}']`);
+      cell.classList.remove('selected');
+    });
+    selectedCells = [];
+  }
+}
+
+function updateWordList() {
+    const listElement = document.getElementById('wordList');
+    listElement.innerHTML = WORDS.map(word => {
+        if (foundWords.includes(word)) {
+            return `<s>${word}</s>`;
+        }
+        return `<strong>${word}</strong>`;
+    }).join(', ');
+}
+
+// --- Verdadero/Falso ---
+function initVF() {
+  vfCurrentIndex = 0;
+  loadVFQuestion();
+}
+
+function loadVFQuestion() {
+  if (vfCurrentIndex < VF_QUESTIONS.length) {
+    document.getElementById('vfQuestion').textContent = VF_QUESTIONS[vfCurrentIndex].text;
+    document.getElementById('vfFeedback').textContent = '';
+  } else {
+    document.getElementById('vfQuestion').textContent = "¡Juego terminado!";
+    document.getElementById('vfFeedback').textContent = "";
+  }
+}
+
+function checkVF(userAnswer) {
+  const feedback = document.getElementById('vfFeedback');
+  const question = VF_QUESTIONS[vfCurrentIndex];
+  if (userAnswer === question.answer) {
+    feedback.textContent = "¡Correcto!";
+    feedback.style.color = "green";
+  } else {
+    feedback.textContent = "Incorrecto. La respuesta correcta es " + (question.answer ? "Verdadero" : "Falso") + ".";
+    feedback.style.color = "red";
+  }
+}
+
+function nextVF() {
+  vfCurrentIndex++;
+  loadVFQuestion();
+}
+
+// --- Opción Múltiple ---
+function initOption() {
+  opcionCurrentIndex = 0;
+  loadOptionQuestion();
+}
+
+function loadOptionQuestion() {
+  const qDiv = document.getElementById('opcionQuestion');
+  const optDiv = document.getElementById('opcionOptions');
+  const feedback = document.getElementById('opcionFeedback');
+
+  qDiv.innerHTML = '';
+  optDiv.innerHTML = '';
+  feedback.textContent = '';
+  
+  if (opcionCurrentIndex < OPCION_QUESTIONS.length) {
+    const currentQ = OPCION_QUESTIONS[opcionCurrentIndex];
+    qDiv.textContent = currentQ.question;
+    currentQ.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.classList.add('option');
+      btn.onclick = () => checkOption(opt);
+      optDiv.appendChild(btn);
+    });
+  } else {
+    qDiv.textContent = "¡Juego terminado!";
+    optDiv.innerHTML = "";
+  }
+}
+
+function checkOption(selectedOption) {
+  const feedback = document.getElementById('opcionFeedback');
+  const currentQ = OPCION_QUESTIONS[opcionCurrentIndex];
+  const buttons = document.querySelectorAll('#opcionOptions .option');
+  
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === currentQ.correct) {
+      btn.classList.add('correct');
+    } else if (btn.textContent === selectedOption) {
+      btn.classList.add('incorrect');
+    }
+  });
+
+  if (selectedOption === currentQ.correct) {
+    feedback.textContent = "¡Correcto!";
+    feedback.style.color = "green";
+  } else {
+    feedback.textContent = "Incorrecto. La respuesta correcta era: " + currentQ.correct;
+    feedback.style.color = "red";
+  }
+}
+
+function nextOption() {
+  opcionCurrentIndex++;
+  loadOptionQuestion();
+}
+
+// --- Unir Conceptos (Drag and Drop) ---
+let dragged;
+document.addEventListener('dragstart', function(e){
+  dragged = e.target;
+  e.target.style.opacity = .5;
+});
+
+document.addEventListener('dragend', function(e){
+  e.target.style.opacity = '';
+});
+
+document.addEventListener('dragover', function(e){
+  e.preventDefault();
+}, false);
+
+document.addEventListener('drop', function(e){
+  e.preventDefault();
+  const dropzone = e.target.closest('.dropzone');
+  if (dropzone) {
+    if (dropzone.children.length === 0) {
+      dragged.parentNode.removeChild(dragged);
+      dropzone.appendChild(dragged);
+    }
+  }
+});
+
+function checkUnir() {
+  let correctCount = 0;
+  const dropzones = document.querySelectorAll('.dropzone');
+  dropzones.forEach(dz => {
+    const droppedElement = dz.querySelector('.draggable');
+    if (droppedElement && droppedElement.dataset.value === dz.dataset.answer) {
+      dz.classList.add('correct-drop');
+      droppedElement.classList.add('correct');
+      correctCount++;
+    } else {
+      dz.classList.remove('correct-drop');
+      if (droppedElement) {
+        droppedElement.classList.remove('correct');
+      }
+    }
+  });
+  alert(`Verificación completada: ${correctCount} de ${dropzones.length} respuestas correctas.`);
+}
+</script>
+
+</body>
+</html>
